@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'cns-study-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}lastq-4d6192d1-e317-4dfe-a916-7c7d86411541`;
+const CACHE_NAME = `${CACHE_PREFIX}lastq-aac6e0bb-b94d-4ac5-8f69-4b94e17a0715`;
 const appRoot = new URL('./', self.registration.scope);
 
 self.addEventListener('install', event => {
