@@ -1,1 +1,0 @@
-import{r as e,u as t,d as n}from"./index-BhhCT9co.js";const o=e.createContext(void 0);function c(){const s=t();return e.useContext(o)||{store:n,collections:s.collections,assets:s.assets,changed:async()=>{}}}function u(){return!!e.useContext(o)}export{o as O,u as a,c as u};
