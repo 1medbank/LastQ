@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c293e">
+<title>تحديث LastQ</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#091521;color:#edf8f9;font:18px/1.8 system-ui,sans-serif;display:grid;place-items:center;min-height:100svh;padding:20px}
+  main{width:min(100%,460px);background:#102335;border:1px solid #324659;border-radius:20px;padding:clamp(20px,5vw,36px)}
+  b,a{color:#82e4d2}h1{font-size:1.5em;margin:.4em 0}p{color:#c3d1dc;margin:.6em 0 1em}button{width:100%;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:0;background:#76dfcc;color:#082233;cursor:pointer}button:disabled{opacity:.7;cursor:progress}a{display:block;text-align:center}#state{font-size:.9em}
+</style>
+<main>
+  <b dir="ltr">LastQ</b>
+  <h1>تحديث الموقع</h1>
+  <p>احفظ أي تعديل وأنهِ الامتحان المفتوح قبل التحديث. هتفضل إجاباتك وملاحظاتك على نفس الجهاز والمتصفح.</p>
+  <button id="apply">تحديث وفتح الموقع</button>
+  <p id="state" role="status">اترك الصفحة مفتوحة والإنترنت متصلًا لحد ما يكتمل التحديث.</p>
+  <a href="./#/study">العودة للمكتبة</a>
+</main>
+<script>
+const button=document.querySelector('#apply'), statusLine=document.querySelector('#state');
+async function update(signal){
+  if(!navigator.serviceWorker) return;
+  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+  if(signal.aborted) return;
+  if(!reg.installing && !reg.waiting) await reg.update();
+  if(signal.aborted) return;
+  const worker=reg.installing||reg.waiting||reg.active;
+  if(!worker) throw Error();
+  await new Promise((resolve,reject)=>{
+    let activationTimer;
+    signal.addEventListener('abort',()=>clearTimeout(activationTimer),{once:true});
+    function changed(){
+      if(signal.aborted||worker.state==='redundant') return reject(Error());
+      if(worker.state==='activated') return resolve();
+      if(worker.state==='installed'){
+        statusLine.textContent='اكتمل التنزيل. جارٍ تفعيل النسخة الجديدة…';
+        // The download may take minutes. Once installed, a lost message should be retryable quickly.
+        activationTimer=setTimeout(()=>reject(Error()),7000);
+        try{worker.postMessage({type:'SKIP_WAITING'})}catch(error){reject(error)}
+      }else if(worker.state==='installing') statusLine.textContent='جارٍ تنزيل ملفات الموقع. قد يستغرق ذلك بضع دقائق حسب اتصالك.';
+    }
+    worker.addEventListener('statechange',changed,{signal});
+    changed();
+  });
+}
+button.onclick=async()=>{
+  button.disabled=true;
+  statusLine.textContent='جارٍ البحث عن آخر إصدار…';
+  const control=new AbortController();
+  const timer=setTimeout(()=>control.abort(),180000);
+  try{
+    await Promise.race([update(control.signal),new Promise((_,reject)=>control.signal.onabort=reject)]);
+    location.replace('./#/study');
+  }catch{
+    statusLine.textContent='لم يكتمل التحديث. تأكد من اتصالك وحاول مرة أخرى. لم تُمسح بياناتك.';
+    button.disabled=false;
+  }finally{clearTimeout(timer);control.abort()}
+};
+</script>
+</html>

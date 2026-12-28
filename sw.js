@@ -1,9 +1,27 @@
 const appRoot = new URL('./', self.registration.scope);
-const VERSION = 'd839f181a629f669fee4';
+const VERSION = '1ca5a032c8851cb15688';
 const CACHE_PREFIX = `lastq-shell:${appRoot.pathname}:`;
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const legacyPrefix = 'cns-study-shell-';
 const readyClients = new Set();
+
+async function reuseGuide(cache, path) {
+  if (!self.registration.active) return false;
+  const url = new URL(path, appRoot).href;
+  try {
+    for (const name of (await caches.keys()).reverse()) {
+      if (name === CACHE_NAME || !name.startsWith(CACHE_PREFIX)) continue;
+      const old = await (await caches.open(name)).match(url, {ignoreVary:true});
+      if (!old?.ok) continue;
+      const bytes = await old.clone().arrayBuffer();
+      const hash = await crypto.subtle.digest('SHA-256', bytes);
+      if (Array.from(new Uint8Array(hash), b=>b.toString(16).padStart(2,'0')).join('') !== '53131ab4cb9d37768689f5ddd7bc3b324c0fabb2cf23fd99ad38aec86264ef38') continue;
+      await cache.put(url, old);
+      return true;
+    }
+  } catch { /* A retired cache can disappear while the new version is installing. */ }
+  return false;
+}
 
 // A previous tab may still need lazy modules while finishing an exam offline.
 async function retirePreviousShells() {
@@ -40,7 +58,7 @@ self.addEventListener('install', event => {
     };
     const guide = 'LastQ-Student-Guide.html';
     await Promise.all(manifest.files.filter(path => path !== guide).map(installFile));
-    if (manifest.files.includes(guide)) await installFile(guide);
+    if (manifest.files.includes(guide) && !await reuseGuide(cache,guide)) await installFile(guide);
     if (!self.registration.active) await self.skipWaiting();
   })());
 });
