@@ -1,15 +1,38 @@
-const CACHE_PREFIX = 'cns-study-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}5191ab470c8c49c4ec14`;
 const appRoot = new URL('./', self.registration.scope);
+const VERSION = 'a2c672818c69a8101244';
+const CACHE_PREFIX = `lastq-shell:${appRoot.pathname}:`;
+const CACHE_NAME = CACHE_PREFIX + VERSION;
+const legacyPrefix = 'cns-study-shell-';
+const readyClients = new Set();
+
+// A previous tab may still need lazy modules while finishing an exam offline.
+async function retirePreviousShells() {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (windows.some(client => (!client.url || client.url.startsWith(appRoot.href)) && !readyClients.has(client.id))) return;
+  const names = await caches.keys();
+  const current = names.indexOf(CACHE_NAME);
+  if (current < 0) return;
+  // CacheStorage is ordered by creation. Never delete a newer, waiting install.
+  for (const name of names.slice(0, current)) {
+    if (name.startsWith(CACHE_PREFIX)) await caches.delete(name);
+    else if (name.startsWith(legacyPrefix)) {
+      const cache = await caches.open(name);
+      const keys = await cache.keys();
+      if (keys.some(r => r.url === appRoot.href) && keys.every(r => r.url.startsWith(appRoot.href))) await caches.delete(name);
+    }
+  }
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const response = await fetch(new URL('offline-manifest.json', appRoot), { cache: 'no-store' });
+    const response = await fetch(new URL(`offline-manifest.json?v=${VERSION}`, appRoot), { cache: 'no-store' });
     if (!response.ok) throw new Error('Offline manifest could not be loaded.');
     const manifest = await response.json();
+    if (manifest.version !== VERSION) throw new Error('Offline manifest belongs to a different release.');
+    const cache = await caches.open(CACHE_NAME);
     await Promise.all(manifest.files.map(async path => {
       const target = new URL(path, appRoot);
+      if (!target.href.startsWith(appRoot.href)) throw new Error('Invalid offline asset path.');
       const separator = target.search ? '&' : '?';
       const asset = await fetch(`${target.href}${separator}__cns_sw_install=${encodeURIComponent(CACHE_NAME)}`, { cache: 'no-store' });
       if (!asset.ok) throw new Error(`Offline asset could not be loaded: ${target.href}`);
@@ -21,14 +44,16 @@ self.addEventListener('install', event => {
 
 self.addEventListener('message', event => {
   if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
+  if (event.data?.type === 'SHELL_READY' && event.source?.url?.startsWith(appRoot.href)) {
+    readyClients.add(event.source.id);
+    event.waitUntil(retirePreviousShells());
+  }
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const names = await caches.keys();
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (windows.length <= 1) await Promise.all(names.filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME).map(name => caches.delete(name)));
     await self.clients.claim();
+    await retirePreviousShells();
   })());
 });
 
@@ -39,24 +64,23 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    let cached = await cache.match(request, { ignoreVary: true });
-    if (!cached) for (const name of await caches.keys()) {
-      if (name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME) cached = await (await caches.open(name)).match(request, { ignoreVary: true });
+    const navigation = request.mode === 'navigate';
+    const cachedPath = navigation && url.search ? new URL(url.pathname, appRoot).href : request;
+    let cached = await cache.match(cachedPath, { ignoreVary: true });
+    if (!cached && !navigation && url.pathname.startsWith(`${appRoot.pathname}assets/`)) for (const name of await caches.keys()) {
+      if ((name.startsWith(CACHE_PREFIX) || name.startsWith(legacyPrefix)) && name !== CACHE_NAME) cached = await (await caches.open(name)).match(request, { ignoreVary: true });
       if (cached) break;
     }
     const liveData = url.pathname.endsWith('/data/library.json') || url.pathname.endsWith('/lastq.json');
     if (cached && !liveData) return cached;
     try {
       const response = await fetch(request);
-      if (response.ok && response.type === 'basic') {
+      if (response.ok && response.type === 'basic' && !navigation) {
         await cache.put(request, response.clone());
-        if (request.mode === 'navigate' && [appRoot.pathname, `${appRoot.pathname}index.html`].includes(url.pathname)) {
-          await cache.put(appRoot, response.clone());
-        }
       }
       return response;
     } catch {
-      return cached || (request.mode === 'navigate' ? await cache.match(appRoot) : undefined) || Response.error();
+      return cached || (navigation ? await cache.match(appRoot.href, { ignoreVary: true }) : undefined) || Response.error();
     }
   })());
 });
