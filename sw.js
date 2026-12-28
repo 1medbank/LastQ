@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'cns-study-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}lastq-87793abc-3ceb-46bb-94e6-764a074924c5`;
+const CACHE_NAME = `${CACHE_PREFIX}5191ab470c8c49c4ec14`;
 const appRoot = new URL('./', self.registration.scope);
 
 self.addEventListener('install', event => {
@@ -50,7 +50,9 @@ self.addEventListener('fetch', event => {
       const response = await fetch(request);
       if (response.ok && response.type === 'basic') {
         await cache.put(request, response.clone());
-        if (request.mode === 'navigate') await cache.put(appRoot, response.clone());
+        if (request.mode === 'navigate' && [appRoot.pathname, `${appRoot.pathname}index.html`].includes(url.pathname)) {
+          await cache.put(appRoot, response.clone());
+        }
       }
       return response;
     } catch {
