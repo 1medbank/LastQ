@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./index-BOFvta9v.js","./index-6mMQSNjk.css","./esm-v9kddNWn.js","./ownerBank-BUOtZF3u.js"])))=>i.map(i=>d[i]);
-import{r as T,aP as H,j as R,S as G,L as V,d as o,R as U,_ as N,aV as J,ad as W,aH as Z,ak as Y,F as X,aA as _,aq as ee,ar as te,ap as ae,aT as re,aW as ne,aX as ie,aR as se}from"./index-BOFvta9v.js";import{a as z,o as oe,r as B,c as de}from"./ownerBank-BUOtZF3u.js";import{J as ce}from"./jszip.min-CxdscZlt.js";import{c as le}from"./answerAudio-oA9D_oBY.js";import{u as fe,c as be}from"./adminNavigation-DCe844yr.js";import{c as Q}from"./confirmAction-BgYB3TJ5.js";const pe=`<!doctype html>\r
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./index-BhhCT9co.js","./index-6mMQSNjk.css","./esm-rzlwaY8B.js","./ownerBank-CQnx2hYx.js"])))=>i.map(i=>d[i]);
+import{r as T,aP as H,j as R,S as G,L as V,d as o,R as U,_ as N,aV as J,ad as W,aH as Z,ak as Y,F as X,aA as _,aq as ee,ar as te,ap as ae,aT as re,aW as ne,aX as ie,aR as se}from"./index-BhhCT9co.js";import{a as z,o as oe,r as B,c as de}from"./ownerBank-CQnx2hYx.js";import{J as ce}from"./jszip.min-WqZsvwHq.js";import{c as le}from"./answerAudio-oA9D_oBY.js";import{u as fe,c as be}from"./adminNavigation-f42FHllI.js";import{c as K}from"./confirmAction-BgYB3TJ5.js";const pe=`<!doctype html>\r
 <html lang="ar" dir="rtl">\r
 <head>\r
 <meta charset="utf-8">\r
@@ -205,6 +205,11 @@ dialog:has(#mediaLibrary,#mediaCompare){width:min(880px,calc(100% - 28px))}\r
 .edBranch [data-do^="edBlock"] svg{flex:none;width:18px}
 .indexGrid [data-do^="practiceTopic"] bdi{overflow-wrap:anywhere}
 .folio>.topicRow{padding:10px 12px;border-bottom:1px solid var(--border)}
+.paper-year{font-size:.94rem;font-weight:700;color:var(--primary);margin:12px 0 4px;padding-inline:8px}
+.papers{display:grid;gap:8px}.papers .paper-year:first-child{margin-top:0}.papers .item{width:100%;padding:12px 16px;text-align:start}.papers .item small{display:block;color:var(--muted)}
+.edBranch [data-do^="edPaper:"]{cursor:pointer;flex-wrap:wrap;gap:0 8px}.edBranch [data-do^="edPaper:"] small{white-space:normal}
+#blockOrder>div{display:flex;align-items:center;gap:6px;padding-block:5px;border-bottom:1px solid var(--border)}
+#blockOrder span{min-width:1.5em;text-align:center;color:var(--muted)}#blockOrder bdi{font-weight:600;overflow-wrap:anywhere}#blockOrder .icon{flex:0 0 44px;color:var(--primary)}
 </style></head><body><div id="app"></div><dialog id="modal" aria-labelledby="dlgTitle"></dialog>
 <script>\r
 /*LASTQ_APP*/\r
@@ -505,8 +510,41 @@ const rowNames=rows=>distinct(rows.map(l=>l[5])).map(b=>\`<bdi>\${blockTitle(b)}
 const idsOf=rows=>distinct(rows.flatMap(l=>l[4])),moduleIds=()=>idsOf(moduleRows());\r
 const activeMarks=()=>state.marks.filter(id=>availableQuestion(id)&&moduleOf(lesson(Q[id][4]))===state.module);\r
 const groupKey=l=>l[byBlock()?5:1],groupName=i=>byBlock()?blockTitle(i):sub(i);\r
-const groupKeys=rows=>{const ids=distinct(rows.map(groupKey)).sort((a,b)=>a-b);return byBlock()||!rows.length?ids:orderItems(editor.live,moduleOf(rows[0]),ids)};\r
-function grouped(rows,field){const index=new Map();for(const row of rows){const k=typeof field==='function'?field(row):row[field];if(!index.has(k))index.set(k,[]);index.get(k).push(row)}return index}\r
+function orderedBlocks(rows){
+ const ids=distinct(rows.map(l=>l[5])).sort((a,b)=>a-b);
+ if(!ids.length)return ids;
+ const names=orderItems(editor.live,blockOrderKey(moduleOf(rows[0])),ids.map(blockKey));
+ return ids.sort((a,b)=>names.indexOf(blockKey(a))-names.indexOf(blockKey(b)))
+}
+function groupKeys(rows){
+ if(byBlock())return orderedBlocks(rows);
+ return rows.length?orderItems(editor.live,moduleOf(rows[0]),distinct(rows.map(groupKey)).sort((a,b)=>a-b)):[]
+}
+function grouped(rows,field){const index=new Map();for(const row of rows){const k=typeof field==='function'?field(row):row[field];if(!index.has(k))index.set(k,[]);index.get(k).push(row)}return index}
+// PP imports keep the same source group across all lessons in a paper.
+const isExamBlock=(m,key)=>m==='PP'&&key==='الامتحانات';
+const examRow=l=>isExamBlock(moduleOf(l),blockKey(l[5]));
+const paperKey=l=>sourceRefs[l[4][0]]?.[3]||originalTitle(l);
+function paperInfo(key){
+ const label=key.split(' / ').at(-1).replace(/^🏮\\s*/u,'').trim();
+ const match=/^(.+?)\\s+((?:20)?\\d{2})$/.exec(label);
+ if(!match)return {year:'',title:esc(label)};
+ const year=match[2].length===2?'20'+match[2]:match[2];
+ const branch=/^Zag$/i.test(match[1])?t('الزقازيق','Zagazig'):/^Fak$/i.test(match[1])?t('فاقوس','Faqous'):esc(match[1]);
+ return {year,title:branch+' '+year}
+}
+function paperList(groups,renderPaper){
+ const papers=[...groups].map(([key,items])=>({key,items,...paperInfo(key)}));
+ papers.sort((a,b)=>Number(b.year)-Number(a.year)||a.title.localeCompare(b.title,'ar',{numeric:true}));
+ return papers.map(({key,items,year,title},i)=>{
+  const head=year!==papers[i-1]?.year?\`<h3 class="paper-year">\${year||t('بدون سنة','Year unknown')}</h3>\`:'';
+  return head+renderPaper(key,items,title)
+ }).join('')
+}
+function paperOrder(a,b){
+ const x=baseQuestions.get(a)?.source,y=baseQuestions.get(b)?.source;
+ return (x?.number??0)-(y?.number??0)||(x?.order??0)-(y?.order??0)||a-b
+}
 const originalTitles={19:'Thalamus & Hypothalamus',23:'Cerebellum (Notebook)',24:'Hypothalamus & Thalamus (Notebook)',33:'06 Cerebellum',34:'07 Basal Ganglia',50:'09 Physiology and lesion of the cerebellum',51:'10 Physiology and lesion of the basal ganglia',134:'Arterial supply of the brain',142:'Internal capsule',177:'Lesson 1: Properities of Nervous Reflexs',179:'Lesson 3: Stretch (Myotatic) Reflex',184:'Lesson 8: Lesion of The Cerebellum',185:'Lesson 9: Lesion of Basal Ganglia',186:'Lesson 10: THALAMUS',187:'Lesson 11: Hypothalamus',188:'Lesson 12: Reticular Formation',190:'Lesson 13: Cerebral Cortex',194:'Lesson 4: fourth ventricle',195:'Lesson 8: internal capsule',197:'Lesson 11: arterial supply of the brain',198:'Lesson 12: scalp',217:'Lesson 5: NEUROGLIA'};\r
 const textKey=s=>s.normalize('NFC').trim().replace(/\\s+/g,' ').toLowerCase();\r
 const originalTitle=l=>l[8]||originalTitles[l[0]]||(l[5]===5&&l[0]<4000?'Google Forms · '+l[3]:l[3]);\r
@@ -838,7 +876,9 @@ function library(){\r
   const progress=\`<span class="tileMeter">\${meter(c.percent)}<bdi dir="ltr">\${esc(c.display)}</bdi></span>\`;\r
   if(direct)return tile('practiceTopic:'+k,'book',\`<bdi>\${name(k)}</bdi>\`,\`\${nq(ids.length)}\${progress}\`);
   const keyMark=byBlock()?'':\`<span class="subjectKey" data-subject="\${k}" aria-hidden="true"></span>\`;
-  return tile('group:'+k,byBlock()?'blocks':'book',\`\${keyMark}<bdi>\${groupName(k)}</bdi>\`,\`<span \${byBlock()?'':\`data-subject="\${k}"\`}>\${nl(topicCount(ls))} · \${nq(ids.length)}\${progress}</span>\`)\r
+  const papers=byBlock()&&examRow(ls[0])?distinct(ls.map(paperKey)).length:0;
+  const summary=papers?num(papers)+' '+t(papers>=3&&papers<=10?'امتحانات':'امتحان',papers===1?'paper':'papers'):nl(topicCount(ls));
+  return tile('group:'+k,byBlock()?'blocks':'book',\`\${keyMark}<bdi>\${groupName(k)}</bdi>\`,\`<span \${byBlock()?'':\`data-subject="\${k}"\`}>\${summary} · \${nq(ids.length)}\${progress}</span>\`)
  }).join('');\r
  return title+\`\r
   \${progressDeck(rows)}\r
@@ -850,7 +890,7 @@ function library(){\r
 }\r
 const first=[188,0,348,350,15,1584,84,222,30,352,76];\r
 function ordered(ids){const start=first.filter(id=>ids.includes(id));return [...start,...ids.filter(id=>!start.includes(id))]}\r
-function keywords(l){return textKey([...lessonNames.get(l[6]),originalTitle(l),sub(l[1],moduleOf(l)),...(S[l[1]]||[]),...blocks[l[5]]].join(' '))}\r
+function keywords(l){return textKey([...lessonNames.get(l[6]),originalTitle(l),sub(l[1],moduleOf(l)),...(S[l[1]]||[]),...blocks[l[5]],examRow(l)?paperInfo(paperKey(l)).title:''].join(' '))}
 function matches(s=subject,l=lessonFilter,e=explained,b=blockFilter){let term=query.trim().toLowerCase();return ordered(marked?activeMarks():moduleIds()).filter(id=>{let q=Q[id],c=lesson(q[4]);return inTopic(id,s,l)&&(b<0||b===c[5])&&(!e||q[3])&&(!term||[q[0],...q[1],keywords(c),...publicLabels(editor.live,id),...topicsOf(id).map(i=>keywords(lesson(i)))].join(' ').toLowerCase().includes(term))})}\r
 function meta(id){let q=Q[id];return \`<div class="meta"><bdi class="teal">\${topicsOf(id).map(name).join(' · ')}</bdi>\${page==='library'?\`<bdi>\${blockTitle(lesson(q[4])[5])}</bdi>\`:''}\${page==='library'&&q[3]?\`<span class="badge">\${t('له شرح','Explanation')}</span>\`:''}\${page==='library'&&state.solved.includes(id)?\`<span>\${t('تم الحل','Solved')}</span>\`:''}</div>\`}\r
 function listing(){\r
@@ -916,26 +956,28 @@ function setup(){return \`<div class="split title"><div class="moduleHeading"><h
  <section class="summary box"><div class="split"><h2>\${t('ملخص الجلسة','Session summary')}</h2><span class="badge">\${modeName(state.mode)}</span></div><div id="live" aria-live="polite"></div><div class="rules">\${rules.map(ruleRow).join('')}</div><label class="split line">\${t('عدد الأسئلة','Question count')}<input type="number" dir="ltr" min="1" step="1" id="count" value="\${state.count}"></label><div class="tools">\${[5,12,20].map(n=>btn('count:'+n,n,'quick')).join('')}\${btn('count:all',label('all'),'quick')}</div><div id="policy" class="line"></div>\${btn('start',t('ابدأ الآن','Start now')+ic('next'),'primary full','id="start"')}<p id="why" role="status"></p></section></div>\`}\r
 const isSelected=l=>state.selected.includes(l[0]);\r
 function setRows(rows,on){const ids=rows.map(l=>l[0]);state.selected=on?distinct([...state.selected,...ids]):state.selected.filter(id=>!ids.includes(id))}\r
-const visibleTopic=l=>byBlock()&&l[9]?24:l[6];\r
+const visibleTopic=l=>byBlock()&&examRow(l)?paperKey(l):byBlock()&&l[9]?24:l[6];
 function topicRows(first){const l=lesson(first);return visible().filter(row=>visibleTopic(row)===visibleTopic(l)&&groupKey(row)===groupKey(l))}\r
-function topicLine(rows){\r
+function topicLine(rows,paper=''){
  const l=rows[0],id=l[0],on=rows.filter(isSelected),partial=on.length>0&&on.length<rows.length;\r
  const blocksCount=byBlock()?1:distinct(sourceRows(l[6]).map(r=>r[5])).length;\r
  const n=idsOf(rows).length,part=partial?idsOf(on).length:n;\r
  const caption=byBlock()?(flatPP()?'':\`<bdi>\${sub(l[1])}</bdi>\`):blocksCount===1?\`<bdi>\${blockTitle(l[5])}</bdi>\`:'';
  const details=blocksCount>1?btn('sources:'+l[6],t(\`المصادر (\${blocksCount})\`,\`Sources (\${blocksCount})\`)+ic('down'),'link sourceBtn',\`aria-haspopup="dialog" aria-label="\${t('مصادر','Sources for')} \${name(l[6])}"\`):'';\r
- return \`<div class="topicRow"><label class="check lesson"><input type="checkbox" data-topic="\${byBlock()?id:l[6]}" data-row="\${id}" \${checked(on.length===rows.length)} \${partial?'data-partial':''}>\r
-   <span class="grow"><bdi>\${name(visibleTopic(l))}</bdi>\${caption?\`<small>\${caption}</small>\`:''}\${partial?\`<small>\${t('محدّد جزئيًا','Partly selected')}</small>\`:''}</span>\r
+ const title=paper||name(visibleTopic(l));
+ return \`<div class="topicRow\${paper?' paper-row':''}"><label class="check lesson"><input type="checkbox" data-topic="\${byBlock()?id:l[6]}" data-row="\${id}" \${checked(on.length===rows.length)} \${partial?'data-partial':''}>
+   <span class="grow"><bdi>\${title}</bdi>\${caption?\`<small>\${caption}</small>\`:''}\${partial?\`<small>\${t('محدّد جزئيًا','Partly selected')}</small>\`:''}</span>
   <small class="topicCount">\${partial?num(part+' / '+n):nq(n)}</small></label>\r
-  \${btn('solo:'+id,t('فقط','Only'),'link',\`aria-label="\${t('تحديد هذا الدرس فقط','Select only')} · \${name(l[6])}"\`)}\${details}</div>\`\r
+  \${btn('solo:'+id,t('فقط','Only'),'link',\`aria-label="\${t(paper?'تحديد هذا الامتحان فقط':'تحديد هذا الدرس فقط','Select only')} · \${title}"\`)}\${details}</div>\`
 }\r
 function listLessons(){\r
  const rows=visible(),box=$('#folio');$('#bulk').textContent=find||onlySelected?t('تحديد النتائج','Select matches'):t('تحديد الكل','Select all');$('#bulk').disabled=!rows.length;\r
  box.innerHTML=groupKeys(rows).map(s=>{\r
   const ls=rows.filter(l=>groupKey(l)===s),on=ls.filter(isSelected),all=on.length===ls.length;\r
   const topics=grouped(ls,visibleTopic),count=idsOf(on).length+' / '+idsOf(ls).length;
-  if(!byBlock()&&flatPP())return [...topics.values()].map(topicLine).join('');
-  return \`<details data-sub="\${s}" \${find||onlySelected||!fold.has(s)?'open':''}><summary>\${ic('down')}<bdi>\${groupName(s)}</bdi><small class="summaryCount">\${num(count)} \${t('سؤال','questions')}</small></summary>\${btn('toggle:'+s,all?t('إلغاء تحديد المجموعة','Deselect group'):t('تحديد كل الظاهر','Select visible lessons'))}\${[...topics.values()].map(topicLine).join('')}</details>\`\r
+  const entries=byBlock()&&examRow(ls[0])?paperList(topics,(_,rows,title)=>topicLine(rows,title)):[...topics.values()].map(rows=>topicLine(rows)).join('');
+  if(!byBlock()&&flatPP())return entries;
+  return \`<details data-sub="\${s}" \${find||onlySelected||!fold.has(s)?'open':''}><summary>\${ic('down')}<bdi>\${groupName(s)}</bdi><small class="summaryCount">\${num(count)} \${t('سؤال','questions')}</small></summary>\${btn('toggle:'+s,all?t('إلغاء تحديد المجموعة','Deselect group'):t('تحديد كل الظاهر','Select visible items'))}\${entries}</details>\`
  }).join('')||\`<div class="empty">\${t('لا توجد دروس هنا.','No lessons here.')} \${btn('resetFind',t('عرض الكل','Show all'))}</div>\`;\r
  for(const check of box.querySelectorAll('[data-partial]'))check.indeterminate=true;\r
  box.scrollTop=folioY\r
@@ -996,7 +1038,8 @@ function startSelection(){\r
   return focusSummary();\r
  }\r
  if(page!=='setup'&&state.mode){state.all=true;return go('setup')}\r
- start(distribute(p.ids,count),state.mode,p.copies)\r
+ const rows=selected(),onePaper=byBlock()&&rows.every(l=>examRow(l)&&paperKey(l)===paperKey(rows[0]));
+ start(onePaper?p.ids.sort(paperOrder).slice(0,count):distribute(p.ids,count),state.mode,p.copies)
 }\r
 function focusSummary(){const title=$('.summary h2');title.tabIndex=-1;title.focus({preventScroll:true});$('.summary').scrollIntoView({block:'start'})}\r
 function resume(){let s=state.session;if(!s)return startSelection();if(s.version!==version||s.ids.some(id=>!Q[id]))return show(t('النسخة مختلفة','Different version'),\`<p>\${t('تغيّرت المكتبة، وتعذّر استئناف الجلسة.','The library has changed. This session cannot be resumed.')}</p>\${btn('drop',t('حذف الجلسة','Delete session'),'outline')}\`);switchModule(s.module||'CNS');go('solve')}\r
@@ -1673,7 +1716,15 @@ function progressTransfer(importing){\r
  }\r
 }\r
 function openSetup(rows){state.selected=distinct(rows.map(l=>l[0]));fold=new Set(groupKeys(moduleRows()).filter(i=>!rows.some(l=>groupKey(l)===i)));find='';onlySelected=false;folioY=0;state.all=true;state.scope={exclude:null,duplicates:null};save();go('setup')}\r
-function group(s){openSetup(moduleRows().filter(l=>groupKey(l)===s))}\r
+function group(s){
+ const rows=moduleRows().filter(l=>groupKey(l)===s);
+ if(!byBlock()||!rows.length||!examRow(rows[0]))return openSetup(rows);
+ const papers=paperList(grouped(rows,paperKey),(_,list,title)=>{
+  const count=idsOf(list).length;
+  return btn('paperStart:'+list[0][0],ic('clock')+\`<span class="grow"><bdi>\${title}</bdi><small>\${nq(count)} · \${num(count)} \${t('دقيقة','min')}</small></span>\`+ic('next'),'item')
+ });
+ show(groupName(s),\`<p class="sub">\${t('اختار امتحان لبدء كل أسئلته المتاحة بترتيب الورقة، حتى لو حلّيتها قبل كده. التصحيح بعد التسليم.','Start all available questions in paper order, including previously solved questions. Answers appear after submission.')}</p><div class="papers">\${papers}</div>\${btn('paperSetup',ic('setup')+t('تخصيص الجلسة','Customize session'),'outline')}\`)
+}
 function switchView(view){\r
  if(state.view===view)return;\r
  state.view=view;const keys=groupKeys(moduleRows()),active=groupKeys(selected());\r
@@ -1719,7 +1770,13 @@ function performAction(action,b,e){const [a,arg]=action.split(':'),v=+arg,s=stat
  case 'files':show(t('الملفات','Files'),tile('exportProgress','download',t('تصدير تقدّمي','Export progress'),t('احفظ نسخة مشفّرة على جهازك','Save an encrypted backup'))+tile('importProgress','file',t('استيراد تقدّمي','Import progress'),t('راجع النسخة قبل دمجها','Preview a backup before merging')));break;\r
  case 'exportProgress':case 'importProgress':progressTransfer(a==='importProgress');break;\r
  case 'progress':progressDetail(Number(e.target.closest('[data-segment]')?.dataset.segment));break;\r
- case 'practiceTopic':openSetup(sourceRows(v));break;\r
+ case 'practiceTopic':openSetup(sourceRows(v));break;
+ case 'paperSetup':openSetup(moduleRows().filter(examRow));break;
+ case 'paperStart':{
+  const row=lesson(v);
+  if(row&&examRow(row))start(idsOf(moduleRows().filter(l=>examRow(l)&&paperKey(l)===paperKey(row))).sort(paperOrder),1);
+  break
+ }
  case 'remaining':state.exclude=state.duplicates=true;openSetup(moduleRows());break;\r
  case 'myReview':queue='mistakes';queueSubject=queueLesson=-1;go('myReview');break;\r
  case 'queue':queue=arg;queueSubject=queueLesson=-1;redraw(action);break;\r
@@ -2734,7 +2791,7 @@ function cleanImportGroups(model,b){\r
  }\r
  for(const c of b.inverse)if(c.group==='modules'){\r
   if(modulesFor(model).length<=1||model.removed['m-'+c.id]||model.titles['m-'+c.id])continue;\r
-  if(model.orders.root?.includes(c.id)||model.orders[c.id]||model.orders['lessons-'+c.id])continue;\r
+  if(model.orders.root?.includes(c.id)||model.orders[c.id]||model.orders['lessons-'+c.id]||model.orders[blockOrderKey(c.id)])continue;
   if(Object.values(model.questionModules).some(list=>list.includes(c.id)))continue;\r
   if(!Object.values(model.groups).some(g=>g.m===c.id)&&!Object.values(model.added).some(r=>r.module===c.id))delete model.modules[c.id]\r
  }\r
@@ -2898,7 +2955,7 @@ function draftView(){\r
  return draftSnapshot\r
 }\r
 function editorDraft(){return structuredClone(draftView())}\r
-const ed={node:'m-CNS',view:'subjects',block:null,expanded:new Set(['s-CNS-0']),selected:new Set(),query:'',filter:'all',page:0,tree:false,message:'',editing:null};
+const ed={node:'m-CNS',view:'subjects',block:null,paper:null,expanded:new Set(['s-CNS-0']),selected:new Set(),query:'',filter:'all',page:0,tree:false,message:'',editing:null};
 const edLabels=()=>({media:t('استبدال مرفق','Attachment replaced'),edit:t('تعديل سؤال','Question edited'),bulk:t('تعديل جماعي','Bulk edit'),rollback:t('تراجع عن دفعة','Import reversed'),move:t('نقل أسئلة','Questions moved'),arrange:t('ترتيب الفهرس','Catalog rearranged'),restore:t('استعادة نسخة','Backup restored'),group:t('تعديل المجموعات','Groups changed'),undelete:t('استعادة من السلة','Restored from trash'),archive:t('أرشفة أسئلة','Questions archived'),import:t('استيراد أسئلة','Imported questions'),add:t('إضافة سؤال','Question added')});\r
 const edDate=at=>new Date(at).toLocaleString(t('ar-EG-u-nu-latn','en-GB'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});\r
 function editorError(message){\r
@@ -3065,16 +3122,32 @@ const menuButton=node=>icon('edMenu:'+esc(node.key),'dots',t('إدارة ','Mana
 // real node IDs for moves, selection and editing, even when a lesson spans blocks.
 function editorSource(model,id){
  const row=embeddedIndex.get(originalQ[id]?.[4]);
- return model.added[id]?esc(model.added[id].source):row?blockTitle(row[5]):esc(draftSource(model,id))
+ return model.added[id]?.source??(row?blockKey(row[5]):draftSource(model,id))
+}
+function sourceLabel(key){
+ const b=blocks.findIndex(names=>names[1]===key);
+ return b<0?esc(key):blockTitle(b)
+}
+function editorPapers(model,ids){
+ const groups=grouped(ids,id=>draftSource(model,id));
+ ed.paperNames=[...groups.keys()];
+ if(!groups.has(ed.paper))ed.paper=null;
+ return paperList(groups,(key,list,title)=>{
+  const ready=list.filter(id=>visibleLinks(model,id).length&&answers(contentOf(model,id)[2]).length).length;
+  const counts=t(\`\${ready} متاح من \${list.length}\`,\`\${ready} of \${list.length} available\`);
+  return \`<div class="edBranch">\${btn('edPaper:'+ed.paperNames.indexOf(key),\`<bdi>\${title}</bdi><small>\${counts}</small>\`,'grow edLeaf',\`aria-current="\${ed.paper===key}"\`)}</div>\`
+ })
 }
 function blockTree(model,nodes,root){
  const groups=grouped([...root.ids],id=>editorSource(model,id));
- ed.blockNames=[...groups.keys()];
+ ed.blockNames=orderItems(model,blockOrderKey(root.m),[...groups.keys()]);
  if(!groups.has(ed.block))ed.block=null;
+ if(!isExamBlock(root.m,ed.block))ed.paper=null;
  return ed.blockNames.map((title,index)=>{
   const ids=groups.get(title),open=ed.block===title;
-  const header=btn('edBlock:'+index,ic(open?'down':'blocks')+\`<bdi>\${title}</bdi><small>\${num(ids.length)}</small>\`,'grow',\`aria-expanded="\${open}" aria-current="\${open&&ed.node===root.key}"\`);
+  const header=btn('edBlock:'+index,ic(open?'down':'blocks')+\`<bdi>\${sourceLabel(title)}</bdi><small>\${num(ids.length)}</small>\`,'grow',\`aria-expanded="\${open}" aria-current="\${open&&ed.node===root.key&&!ed.paper}"\`);
   if(!open)return \`<div class="edBranch">\${header}</div>\`;
+  if(isExamBlock(root.m,title))return \`<div class="edBranch">\${header}</div><div class="edChildren">\${editorPapers(model,ids)}</div>\`;
   const topics=new Map();
   for(const id of ids)for(const i of linksOf(model,id))topics.set(i,(topics.get(i)||0)+1);
   const entries=lessonOrder(model,root.m).filter(i=>topics.has(i)).map(i=>{
@@ -3100,7 +3173,8 @@ function editorTree(nodes,model){
  const subjects=root.children,keys=flat?nodes.get(subjects[0]).children:subjects;
  const tree=bySource?blockTree(model,nodes,root):keys.map(branch).join('');
  const create=flat?btn('edLesson:'+esc(subjects[0]),ic('plus')+t('درس جديد','New lesson')):btn('edSubject:'+esc(moduleKey),ic('plus')+t('مادة جديدة','New subject'));
- return \`<section class="box edTree\${ed.tree?' showingTree':''}"><div class="edTreeHead"><h2>\${t('فهرس الأسئلة','Question index')}</h2>\${btn('edTree',t(ed.tree?'إخفاء':'تصفّح',ed.tree?'Hide':'Browse')+ic('down'),'link edToggle',\`aria-expanded="\${ed.tree}" aria-controls="edScroll"\`)}\${bySource?'':btn('edArrange',ic('filter')+t('ترتيب','Arrange'),'link','aria-haspopup="dialog"')}</div><div class="edRoots">\${roots}\${btn('edModule',ic('plus')+t('موديول','Module'),'link')}</div>\${viewSwitch('edView',ed.view,flat)}<div class="edScroll" id="edScroll">\${tree}</div><div class="groupTools">\${bySource?'':create}\${btn('edTrash',ic('trash')+t('السلة','Trash')+' · '+trashEntries(model).length)}</div></section>\`
+ const arrange=bySource?btn('edOrderBlocks',ic('filter')+t('ترتيب البلوكات','Reorder blocks'),'link','aria-haspopup="dialog" '+disabled(ed.blockNames.length<2)):btn('edArrange',ic('filter')+t('ترتيب','Arrange'),'link','aria-haspopup="dialog"');
+ return \`<section class="box edTree\${ed.tree?' showingTree':''}"><div class="edTreeHead"><h2>\${t('فهرس الأسئلة','Question index')}</h2>\${btn('edTree',t(ed.tree?'إخفاء':'تصفّح',ed.tree?'Hide':'Browse')+ic('down'),'link edToggle',\`aria-expanded="\${ed.tree}" aria-controls="edScroll"\`)}\${arrange}</div><div class="edRoots">\${roots}\${btn('edModule',ic('plus')+t('موديول','Module'),'link')}</div>\${viewSwitch('edView',ed.view,flat)}<div class="edScroll" id="edScroll">\${tree}</div><div class="groupTools">\${bySource?'':create}\${btn('edTrash',ic('trash')+t('السلة','Trash')+' · '+trashEntries(model).length)}</div></section>\`
 }\r
 const dayMs=86400000;\r
 const trashEntries=model=>Object.entries(model.trash).filter(([,r])=>Date.now()-r.at<30*dayMs).sort((a,b)=>b[1].at-a[1].at);\r
@@ -3348,7 +3422,8 @@ function restoreTrash(key){\r
 function editorMatches(model,nodes){\r
  const term=textKey(ed.query),reported=new Set(tickets().map(r=>r.question));\r
  const node=nodes.get(ed.node),issue=ed.filter.startsWith('issue-')?ed.filter.slice(6):null;\r
- const list=issue?qualityData(model,node.m)[issue]:ordered([...node.ids]);
+ const paper=ed.view==='blocks'&&isExamBlock(node.m,ed.block)&&ed.paper;
+ const list=issue?qualityData(model,node.m)[issue]:paper?[...node.ids].filter(id=>draftSource(model,id)===paper).sort(paperOrder):ordered([...node.ids]);
  return list.filter(id=>{
   if(ed.view==='blocks'&&ed.block!==null&&(editorSource(model,id)!==ed.block||!node.ids.has(id)||ed.node.startsWith('l-')&&!linksOf(model,id).includes(+ed.node.slice(2))))return false;
   const [stem,options,,note]=contentOf(model,id);\r
@@ -3394,7 +3469,10 @@ function questionManager(){\r
   const current=nodes.get(ed.node),path=[];\r
   const tree=editorTree(nodes,model);
   for(let n=current;n;n=nodes.get(n.parent))if(!n.key.startsWith('s-')||!flatPP(n.m,model))path.unshift(n.title);
-  if(ed.view==='blocks'&&ed.block!==null)path.splice(1,0,ed.block);
+  if(ed.view==='blocks'&&ed.block!==null){
+   path.splice(1,0,sourceLabel(ed.block));
+   if(ed.paper)path.push(paperInfo(ed.paper).title)
+  }
   const count=ed.view==='blocks'&&ed.block!==null?editorMatches(model,nodes).length:current.ids.size;
  const filters=[...Object.entries(reviewLabels()).map(([k,v])=>['status-'+k,v]),['all',t('كل الأسئلة','All questions')],['changed',t('المعدّلة فقط','Draft changes')],['empty',t('بدون شرح','No explanation')],['reported',t('عليها بلاغات','Reported')]];\r
   if(ed.filter.startsWith('issue-'))filters.push([ed.filter,issueLabels()[ed.filter.slice(6)]]);\r
@@ -4026,7 +4104,32 @@ function positionChoices(parent){\r
  const others=list.filter(i=>i!==info.item);\r
  $('#edPosition').innerHTML=optionsFor(Array.from({length:others.length+1},(_,i)=>i),i=>i===0?t('الأول','First'):t('بعد ','After ')+nodeLabel(info.kind,others[i-1],model,info.m),position)\r
 }\r
-function arrangeDialog(){\r
+paths.blockUp='M12 20V4m-7 7 7-7 7 7';
+paths.blockDown='M12 4v16m-7-7 7 7 7-7';
+function showBlockOrder(){
+ const m=$('.edCurrent [data-tree]').dataset.tree.slice(2);
+ ed.arranging={m,keys:[...ed.blockNames]};
+ editorDialog(t('ترتيب البلوكات','Reorder blocks'),\`<p class="sub"><bdi>\${moduleLabel(m,draftView())}</bdi> · \${t('حرّك البلوكات بالأسهم. يظهر الترتيب للطلاب بعد النشر.','Use the arrows to reorder blocks. Students see the new order after publication.')}</p><div id="blockOrder"></div>\`,'edSaveBlocks',t('حفظ في المسودة','Save to draft'));
+ drawBlockOrder()
+}
+function drawBlockOrder(){
+ const {keys}=ed.arranging;
+ $('#blockOrder').innerHTML=keys.map((key,i)=>{
+  const label=sourceLabel(key);
+  return \`<div><span>\${i+1}</span><bdi class="grow">\${label}</bdi>\${icon('edBlockUp:'+i,'blockUp',t('لأعلى','Move up')+' · '+label,disabled(!i))}\${icon('edBlockDown:'+i,'blockDown',t('لأسفل','Move down')+' · '+label,disabled(i===keys.length-1))}</div>\`
+ }).join('');
+ $('[data-do="edSaveBlocks"]').disabled=same(keys,ed.blockNames)
+}
+function shiftBlock(i,step){
+ const {keys}=ed.arranging,to=i+step;
+ if(to<0||to>=keys.length)return;
+ [keys[i],keys[to]]=[keys[to],keys[i]];
+ drawBlockOrder();
+ const row=$('#blockOrder').children[to];
+ row.querySelector(\`[data-do="edBlock\${step>0?'Down':'Up'}:\${to}"]:enabled\`)?.focus();
+ if(!row.contains(document.activeElement))row.querySelector('button:enabled').focus()
+}
+function arrangeDialog(){
  const model=editorDraft(),info=nodeInfo(ed.node,model);\r
  const parent=info.kind==='l'?\`<label>\${t('المادة','Subject')}<select id="edParent">\${optionsFor(subjectOrder(model,info.m),s=>subjectTitle(model,info.m,s),info.parent)}</select></label>\`:'';\r
  editorDialog(t('ترتيب الفهرس','Arrange index'),\`<h3><bdi>\${nodeLabel(info.kind,info.item,model,info.m)}</bdi></h3>\${parent}<label>\${t('الموضع','Position')}<select id="edPosition"></select></label><small>\${t('اختار الموديول أو المادة أو الدرس في الفهرس قبل الترتيب. ترتيب الموديولات لا يغيّر موديول الدفعة.','Select a module, subject or lesson in the index to arrange it. Reordering modules keeps the class default.')}</small>\`,'edApplyOrder',t('حفظ في المسودة','Save to draft'));\r
@@ -4107,7 +4210,16 @@ function compareIndex(change,model){\r
   };\r
   return \`<section class="edDiff">\${compareValues(t('المجموعة','Group'),describe(editor.live),describe(model))}</section>\`\r
  }\r
- const kind=id==='root'?'m':id.startsWith('lessons-')?'l':'s';\r
+ if(id.startsWith('blocks:')){
+  const module=id.slice(7);
+  const describe=m=>{
+   const keys=distinct(questionIds(m).filter(q=>questionModule(m,q)===module).map(q=>editorSource(m,q)));
+   return orderItems(m,id,keys).map((key,i)=>\`<div>\${i+1}. <bdi>\${sourceLabel(key)}</bdi></div>\`).join('')||'—'
+  };
+  const title=t('ترتيب البلوكات','Block order')+' · '+moduleLabel(module,model);
+  return \`<section class="edDiff">\${compareValues(title,describe(editor.live),describe(model))}</section>\`
+ }
+ const kind=id==='root'?'m':id.startsWith('lessons-')?'l':'s';
  const title=kind==='m'?t('ترتيب الموديولات','Module order'):kind==='s'?t('ترتيب المواد','Subject order'):t('ترتيب الدروس','Lesson order');\r
  function order(m){\r
   const list=kind==='m'?orderItems(m,'root',modulesFor(m)):kind==='s'?subjectOrder(m,id):lessonOrder(m,id.slice(8));\r
@@ -4193,12 +4305,13 @@ async function editorAction(action,arg){
   case 'edPreviewPrev':return previewDraft(previewIndex-1);\r
   case 'edBack':return previewReturn==='close'?modal.close():compareDraft(previewReturn==='bank',previewNotify);\r
   case 'edBot':return botPreview(arg);\r
-  case 'edView':case 'edBlock':case 'edBlockLesson':case 'edNode':{
+  case 'edView':case 'edBlock':case 'edBlockLesson':case 'edPaper':case 'edNode':{
    const root=$('.edCurrent [data-tree]').dataset.tree;
    if(action==='edView')ed.view=arg;
-   if(action==='edBlock')ed.block=ed.block===ed.blockNames[n]?null:ed.blockNames[n];else if(action!=='edBlockLesson')ed.block=null;
+   ed.paper=action==='edPaper'?ed.paperNames[n]:null;
+   if(action==='edBlock')ed.block=ed.block===ed.blockNames[n]?null:ed.blockNames[n];else if(action!=='edBlockLesson'&&action!=='edPaper')ed.block=null;
    ed.node=action==='edNode'?arg:action==='edBlockLesson'?topicKey(n):root;
-   ed.selected.clear();ed.query='';ed.filter='all';ed.page=0;ed.message='';ed.tree=!ed.node.startsWith('l-');
+   ed.selected.clear();ed.query='';ed.filter='all';ed.page=0;ed.message='';ed.tree=!ed.node.startsWith('l-')&&!ed.paper;
    if(ed.tree)ed.expanded.add(ed.node);
    if(action==='edView'||ed.node!==root&&ed.node.startsWith('m-'))$('#edScroll').scrollTop=0;
    refreshEditor(\`[data-do="\${action}:\${arg}"]\`);if(!$('#edScroll').offsetHeight)$('#edSearch').scrollIntoView({block:'nearest'});return
@@ -4230,7 +4343,14 @@ async function editorAction(action,arg){
   case 'edApplyBulk':return applyBulk();\r
   case 'edMove':return moveDialog();\r
   case 'edApplyMove':return moveQuestions(ed.selected,+$('#edTarget').value);\r
-  case 'edArrange':return arrangeDialog();\r
+  case 'edArrange':return arrangeDialog();
+  case 'edOrderBlocks':return showBlockOrder();
+  case 'edBlockUp':case 'edBlockDown':return shiftBlock(n,action==='edBlockUp'?-1:1);
+  case 'edSaveBlocks':{
+   const model=editorDraft(),{m,keys}=ed.arranging;
+   model.orders[blockOrderKey(m)]=keys;
+   return stageEdit('arrange',model)
+  }
   case 'edApplyOrder':return arrangeNode(ed.node,$('#edParent')?+$('#edParent').value:null,+$('#edPosition').value);\r
   case 'edCompare':return compareDraft();\r
   case 'edPublish':return publishEdits();\r
@@ -4309,7 +4429,8 @@ function readBankIndex(index){\r
  }\r
  for(const [k,list] of Object.entries(model.orders)){\r
   requireRow(Array.isArray(list)&&new Set(list).size===list.length,'format');\r
-  if(k==='root')requireRow(list.every(m=>modules.includes(m)),'format');\r
+   if(k==='root')requireRow(list.every(m=>modules.includes(m)),'format');
+   else if(k.startsWith('blocks:'))requireRow(modules.includes(k.slice(7))&&list.every(cleanString),'format');
   else requireRow(modules.includes(k.replace(/^lessons-/,''))&&list.every(Number.isSafeInteger),'format')\r
  }\r
  for(const table of [model.parents,model.nest])for(const [k,v] of Object.entries(table))requireRow(lessons.has(+k)&&String(+k)===k&&Number.isSafeInteger(v),'format');\r
@@ -4743,6 +4864,9 @@ const baseQuestions=new Map(),baseFiles={},baseAssignments=new Map(),lessonColle
 const byCollection=new Map(baseLibrary.collections.map(c=>[c.id,c]));
 const stableNumber=uuid=>parseInt(uuid.replaceAll('-','').slice(0,11),16)+100000;
 const publishedOrders={};
+// Block indices depend on which source is read first. Use the original name
+// for draft operations and carry just its numeric position in a publication.
+const blockKey=b=>blocks[b][1],blockOrderKey=m=>'blocks:'+m;
 function makeCatalog(){
  const doctors=['previous exam','Dr/Elazony quiz','Dr/Elsamahy quiz','Dr/Khaled','Dr/Nageeb','Dr/Zahran','Handout Bank'];
  const groups=new Map(),byTitle=new Map(),publishedTopics=new Map();
@@ -4806,7 +4930,8 @@ function makeCatalog(){
   if(order){
    remember('root',collection.module,order.module);
    remember(collection.module,s,order.subject);
-   remember('lessons-'+collection.module,row[6],order.lesson)
+   remember('lessons-'+collection.module,row[6],order.lesson);
+   remember(blockOrderKey(collection.module),blockKey(row[5]),order.block)
   }
   for(const id of ids){const list=baseAssignments.get(id)||[];if(!list.includes(row[6]))list.push(row[6]);baseAssignments.set(id,list)}
  }
@@ -4931,15 +5056,16 @@ async function composeRelease(model){
    images,hasMedia:!!images.length,mediaIssue:undefined,collectionIds:distinct(collectionIds),mergedQuestionIds,publication:'draft',manual:true,updatedAt:stamp})
  }
  // Publish only the position of each visible collection, never the editor tree.
- const topics=new Map(embeddedLessons.map(row=>[lessonCollections.get(row[0]),row[6]]));
- for(const [key,cid] of groups)if(key.startsWith('l-'))topics.set(cid,+key.slice(2));
- for(const [cid,i] of topics){
+  const topics=new Map(embeddedLessons.map(row=>[lessonCollections.get(row[0]),{i:row[6],block:blockKey(row[5])}]));
+  for(const [key,cid] of groups)if(key.startsWith('l-'))topics.set(cid,{i:+key.slice(2)});
+  for(const [cid,{i,block}] of topics){
   const collection=collections.get(cid),m=collection.module,studyOrder={};
   const rank=(field,key,value)=>{
    const position=model.orders[key]?.indexOf(value)??-1;
    if(position>=0)studyOrder[field]=position
   };
-  rank('module','root',m);rank('subject',m,parentOf(model,i));rank('lesson','lessons-'+m,i);
+   rank('module','root',m);rank('subject',m,parentOf(model,i));rank('lesson','lessons-'+m,i);
+   if(block!=null)rank('block',blockOrderKey(m),block);
   if(collection.studyOrder||Object.keys(studyOrder).length)collections.set(cid,{...collection,studyOrder:Object.keys(studyOrder).length?studyOrder:undefined})
  }
  return {questions,collections:[...collections.values()],media:[...media.values()]}
@@ -4948,4 +5074,4 @@ async function composeRelease(model){
 ${ue.replace("/*LASTQ_CATALOG*/",()=>me).replace("/*LASTQ_USAGE*/",()=>ge+`
 `+he)}
 return {started,refreshBell,appearance};
-}`),O=n=>I.ids[n]??parseInt(n.replaceAll("-","").slice(0,11),16)+1e5;function F(){const n=new Map;return{getItem:u=>n.get(u)??null,setItem:(u,f)=>n.set(u,f),removeItem:u=>n.delete(u)}}async function ke(){const[n,u,f,d,v,C,A]=await Promise.all([o.publishedQuestions(),o.publishedGroups(),o.media.toArray(),o.meta.get("libraryInfo"),o.bookmarks.toArray(),o.attempts.toArray(),o.reviews.toArray()]),S=new Set(n.flatMap(a=>a.images.map(e=>e.assetId))),w={};for(const a of f.filter(e=>S.has(e.id))){const e=J((await o.blobs.get(a.contentHash))?.blob,a.mimeType);e&&(w[a.id]=await W(e))}const $=new Set,q=Z(n),m=a=>q.get(a)?.id??a,y=new Map;for(const a of C)if(a.config.mode!=="review")for(const e of a.items){if(!a.finishedAt&&!(a.config.mode==="practice"&&e.checked))continue;const r=Y(e);if(r!=="correct"&&r!=="wrong")continue;for(const b of e.representedQuestionIds??[e.question.id])$.add(m(b));const s=m(e.question.id),i=Date.parse(a.config.mode==="practice"&&e.answeredAt||a.finishedAt||a.startedAt);i>=(y.get(s)?.at??0)&&y.set(s,{at:i,wrong:r==="wrong"})}const g=new Map(A.map(a=>[a.questionId,a])),p=[...y].map(([a,e])=>{const r=g.get(a);return{id:a,...e,due:r&&Date.parse(r.dueAt),step:Math.min(5,r?.streak??0)}});return{library:{...d?.value,questions:n,collections:u,assets:f.filter(a=>S.has(a.id))},images:w,marks:v.map(a=>a.questionId),solved:[...$],grades:p}}async function Se(n,u){const{library:f,images:d,marks:v,solved:C,grades:A}=await ke(),S=new Map(f.questions.map(e=>[O(e.id),e])),w="lastq.study."+o.name,$=w+".feed";let q=[];try{q=JSON.parse(localStorage.getItem($)||"[]")}catch{}let m;async function y(e,r){if(m??=await(await fetch("lastq.json",{cache:"no-store",signal:AbortSignal.timeout(8e3)})).json(),!m?.url||!m.publishableKey)throw Error("Not configured");const s=await fetch(new URL("/rest/v1/rpc/"+e,m.url),{method:"POST",headers:{apikey:m.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(r),signal:AbortSignal.timeout(1e4)});if(!s.ok)throw Error("Unavailable");return e==="lastq_feed"?s.json():void 0}let g=!1,p=!1;const x=async()=>{if(navigator.onLine){if(g){p=!0;return}g=!0;try{do{p=!1;for(const e of await o.meta.where("key").startsWith("usage:").toArray())await y("lastq_activity",{delivery:e.key.slice(6),payload:e.value}),await o.meta.delete(e.key)}while(p&&navigator.onLine)}catch{}finally{g=!1}}},a={owner:!1,key:w,marks:v,solved:C,grades:A,posts:q,tickets:[],display:u,watchReplies(e){return se(r=>{const s=r.filter(i=>i.response).map(i=>({id:i.id,question:O(i.questionId),message:i.message,response:i.response,at:Date.parse(i.createdAt),repliedAt:Date.parse(i.replyUpdatedAt||i.createdAt)}));JSON.stringify(s)!==JSON.stringify(a.tickets)&&(a.tickets=s,e())})},async getNote(e){return{text:(await o.notes.get(e))?.text??"",difficult:!!(await o.reviews.get(e))?.difficult}},async saveNote(e,r,s){const i=S.get(O(e));if(!i)throw Error("Unavailable");await ne(o,e,r),!!(await o.reviews.get(e))?.difficult!==s&&await ie(o,i,s)},async refresh(){x();try{if(navigator.onLine){const e=await y("lastq_feed",{});Array.isArray(e?.posts)&&(a.posts=e.posts,localStorage.setItem($,JSON.stringify(a.posts)),e.catalog&&localStorage.setItem(w+".catalog",JSON.stringify(e.catalog)))}}catch{}navigator.onLine&&(await ae()).some(e=>e.submitted)&&await re().catch(()=>{})},async track(e){try{if(await o.meta.where("key").startsWith("usage:").count()>=200)return;await o.meta.put({key:"usage:"+crypto.randomUUID(),value:e}),x()}catch{}},async report(e,r,s){const i=S.get(O(e));if(!i)throw Error("Question unavailable");await ee(i,f.version||"published",r,s),te().catch(()=>{})},async bookmark(e,r){try{r?await o.bookmarks.put({questionId:e,updatedAt:new Date().toISOString()}):await o.bookmarks.delete(e)}catch{n("تعذّر حفظ العلامة في المكتبة")}},async mergeBookmarks(e){const r=new Date().toISOString();await o.transaction("rw",o.bookmarks,async()=>{const s=await o.bookmarks.bulkGet(e);await o.bookmarks.bulkAdd(e.flatMap((i,b)=>s[b]?[]:[{questionId:i,updatedAt:r}]))})},async finish(e){const r=s=>new Date(s).toISOString();try{const s={id:X("study:"+e.startedAt),startedAt:r(e.startedAt),finishedAt:r(e.updatedAt),current:0,excluded:0,libraryVersion:f.version||"published",config:{mode:e.mode?"exam":"practice",count:e.ids.length,shuffleQuestions:!1,shuffleOptions:!1,minutes:e.mode?e.ids.length:0,scope:"published",excludeDuplicates:!0,matchChoices:!0},items:e.ids.map((i,b)=>{const t=S.get(i),c=t.options.map(l=>l.id),k=[e.a[b]].flat().flatMap(l=>l===null?[]:[c[l]]);return{question:t,optionOrder:c,selected:k,checked:!0,answeredAt:r(e.updatedAt),representedQuestionIds:[t.id,...(e.copies?.[i]||[]).map(l=>S.get(l).id)]}})};await _(o,s)}catch{n("النتيجة محفوظة في الجلسة. تعذّر إضافتها إلى محاولاتي.")}}};return{host:a,input:{library:f,images:d,index:I}}}async function qe(n,u,f){const{client:d,store:v}=n,[C,A,S,w,$]=await Promise.all([d.rpc("lastq_editor_state"),d.rpc("lastq_usage"),d.rpc("lastq_feed"),d.from("lastq_reports").select("id,question_id,message,response,created_at,updated_at").order("created_at",{ascending:!1}).limit(1e3),oe(v)]),q=C.data;let m=q?.revision??0,y=!q?.data||q.bank_revision===n.revision;y?C.error&&u("الاتصال بمسودة المالك غير متاح. تحقّق من تفعيل workspace.sql قبل الحفظ."):u("تغيّر بنك المالك في الإدارة الأساسية. احتفظ بنسخة المسودة السابقة قبل بدء مسودة جديدة.");const g=y?q?.data:null,p=g?.base??$;let x=!!g?.base;const a=p.questions.filter(t=>t.publication!=="archived"),e=Object.fromEntries(p.media.filter(t=>t.dataUrl).map(t=>[t.id,t.dataUrl])),r={questions:a,collections:p.collections,assets:p.media},s=new Map(a.map(t=>[t.id,O(t.id)])),i={};for(const t of $.questions){const c=Number(/^lastq-preview\/(\d+)$/.exec(t.source.identity)?.[1]);!s.has(t.id)&&g?.editor?.live?.added?.[c]&&t.publication!=="archived"&&(s.set(t.id,c),i[c]=t.id)}const b={key:"lastq.private."+crypto.randomUUID(),owner:!0,snapshot:g,added:i,baseKeys:new Set(Object.keys(e)),catalog:S.data?.catalog??g?.catalog,async saveCatalog(t){f("جارٍ حفظ الفهرس");try{return!(await d.rpc("lastq_set_catalog",{config:t})).error}finally{f("")}},async studentZip(){const{library:t,media:c}=await de(v),k=new ce;k.file("library.json",JSON.stringify(t));for(const[l,M]of Object.entries(c))k.file(l,M,{base64:!0});return k.generateAsync({type:"blob"})},posts:S.data?.posts??[],days:A.data??{},onlineStats:!A.error,tickets:(w.data??[]).filter(t=>s.has(t.question_id)).map(t=>({id:t.id,question:s.get(t.question_id),message:t.message,response:t.response,at:Date.parse(t.created_at),repliedAt:Date.parse(t.updated_at)})),async announce(t){return(await d.rpc("lastq_post",{notice:t})).error?!1:(b.posts.unshift(t),!0)},async withdraw(t){return(await d.rpc("lastq_withdraw",{post_id:t})).error?!1:(b.posts=b.posts.filter(k=>k.id!==t),!0)},async reply(t,c){return!(await d.rpc("lastq_report_reply",{report_id:t,next_status:"resolved",reply:c})).error},async commit(t,c){if(C.error)throw Error("تعذّر الاتصال بمسودة المالك. تأكد من تطبيق workspace.sql وأعد تسجيل الدخول.");if(!y){if(U("LastQ-private-previous-workspace.json",JSON.stringify(q.data)),!await Q("استبدال مسودة المالك","تغيّر البنك من إدارة الأسئلة. بدأ تنزيل نسخة خاصة من مساحة العمل السابقة بما فيها المسودات والسجل. تأكد من حفظها. هل تريد استبدالها بعملك على البنك الأحدث؟","استبدال المسودة"))throw Error("لم يتم استبدال المسودة السابقة.");y=!0}f(c?"جارٍ التحقق من الأسئلة والصور":"جارٍ حفظ المسودة");try{const k={expected:m,bank_rev:n.revision};if(!c){let h=await d.rpc(x?"lastq_commit_editor":"lastq_start_editor",{...k,changes:t});if(!x&&h.error?.code==="PGRST202"&&(f("جارٍ رفع النسخة الأساسية لأول مرة"),h=await d.rpc("lastq_store_editor",{...k,snapshot:{...t,base:p}})),h.error||!Number.isInteger(h.data))throw Error("تعذّر حفظ المسودة. راجع الاتصال أو تعديلًا من جهاز آخر.");x=!0,m=h.data,u("تم حفظ المسودة في حسابك.");return}const l=p.questions.filter(h=>h.publication==="archived"),M={kind:"lastq-owner-bank",version:1,questions:[...c.questions,...l],collections:c.collections,media:[...new Map([...p.media,...c.media].map(h=>[h.id,h])).values()]},{StudyDB:L}=await N(async()=>{const{StudyDB:h}=await import("./index-BOFvta9v.js").then(K=>K.b3);return{StudyDB:h}},__vite__mapDeps([0,1]),import.meta.url),{IDBKeyRange:j}=await N(async()=>{const{IDBKeyRange:h}=await import("./esm-v9kddNWn.js");return{IDBKeyRange:h}},__vite__mapDeps([2,3,0,1]),import.meta.url),E=new L("validator",{indexedDB:new z,IDBKeyRange:j});try{await B(E,M)}finally{E.close()}f("جارٍ اعتماد التغييرات في بنك المالك");const D=x?await d.rpc("lastq_commit_editor",{...k,changes:t,next_bank:M}):await d.rpc("lastq_apply_editor",{...k,snapshot:{...t,base:p},next_bank:M});if(D.error||!Number.isInteger(D.data))throw Error("تعذّر اعتماد المسودة. راجع اتصالك وإصدار البنك.");x=!0,n.revision=D.data,m++,await B(v,M),f("جارٍ إرسال التحديث إلى GitHub");const P=await d.functions.invoke("publish",{body:{revision:n.revision}});b.sent=!P.error&&P.data?.published===!0,u(b.sent?"تم إرسال البنك إلى GitHub. راقب اكتمال النشر.":"اتحفظ البنك، وتعذّر إرساله. أعد المحاولة من «نشر للطلبة».")}finally{f("")}},sent:!1};return{host:b,input:{library:r,images:e,index:I}}}function je({owner:n,onView:u}){const[f,d]=T.useState(""),[v,C]=T.useState(""),[A,S]=T.useState(!1),[w,$]=T.useState(!1),[q,m]=T.useState(!1),[y,g]=T.useState(!1),p=T.useRef(null),x=H(),a=T.useRef(x),e=T.useRef(null);return T.useEffect(()=>{w&&e.current?.appearance(x.preference)},[w,x.preference]),fe(v?"saving":y&&"dirty"),T.useEffect(()=>{if(!A)return;let r=!1,s;const i=le(),b=p.current?.contentDocument?.querySelector("dialog"),t=l=>{l.target.matches("textarea,input:not([type=checkbox]):not([type=radio])")&&g(!0)},c=new MutationObserver(l=>{m(!!b?.open),(!b?.open||l.some(M=>M.type==="childList"))&&g(!1)});return b&&(c.observe(b,{attributes:!0,attributeFilter:["open"],childList:!0}),b.addEventListener("input",t)),(async()=>{const{host:l,input:M}=n?await qe(n,d,C):await Se(d,u),L=p.current?.contentWindow;if(r||!L)return;Object.assign(l,{preference:a.current.preference,setPreference:a.current.setPreference});const j=L.openLastQ(M,l,n?F():localStorage,n?F():sessionStorage,n?new z:indexedDB,i,Q);await j.started,!r&&(e.current=j,$(!0),"watchReplies"in l&&(s=l.watchReplies(j.refreshBell)))})().catch(l=>{r||(d(`تعذّر فتح المكتبة: ${l.message}`),$(!0))}),()=>{r=!0,e.current=null,s?.(),i.close(),c.disconnect(),b?.removeEventListener("input",t)}},[A,n,u]),R.jsxs("section",{className:n?"full-workspace":"student-workspace",dir:"rtl",children:[n&&R.jsx("nav",{"aria-label":"أدوات الموقع",children:R.jsx("button",{disabled:!!v||q,onClick:async()=>{await be()&&(location.hash="/admin")},children:"الرجوع لإدارة الأسئلة"})}),v?R.jsx(G,{label:v}):f&&R.jsx("div",{className:"workspace-notice",role:"status",children:f}),!w&&R.jsx(V,{}),R.jsx("iframe",{id:"lastq-workspace",inert:!!v,title:n?"لوحة المالك المتقدمة":"مساحة الطالب",ref:p,srcDoc:xe,onLoad:()=>S(!0),style:w?void 0:{visibility:"hidden",position:"absolute"}})]})}export{je as default};
+}`),j=n=>I.ids[n]??parseInt(n.replaceAll("-","").slice(0,11),16)+1e5;function F(){const n=new Map;return{getItem:u=>n.get(u)??null,setItem:(u,f)=>n.set(u,f),removeItem:u=>n.delete(u)}}async function ke(){const[n,u,f,d,v,C,A]=await Promise.all([o.publishedQuestions(),o.publishedGroups(),o.media.toArray(),o.meta.get("libraryInfo"),o.bookmarks.toArray(),o.attempts.toArray(),o.reviews.toArray()]),S=new Set(n.flatMap(a=>a.images.map(e=>e.assetId))),w={};for(const a of f.filter(e=>S.has(e.id))){const e=J((await o.blobs.get(a.contentHash))?.blob,a.mimeType);e&&(w[a.id]=await W(e))}const $=new Set,q=Z(n),m=a=>q.get(a)?.id??a,y=new Map;for(const a of C)if(a.config.mode!=="review")for(const e of a.items){if(!a.finishedAt&&!(a.config.mode==="practice"&&e.checked))continue;const r=Y(e);if(r!=="correct"&&r!=="wrong")continue;for(const b of e.representedQuestionIds??[e.question.id])$.add(m(b));const s=m(e.question.id),i=Date.parse(a.config.mode==="practice"&&e.answeredAt||a.finishedAt||a.startedAt);i>=(y.get(s)?.at??0)&&y.set(s,{at:i,wrong:r==="wrong"})}const g=new Map(A.map(a=>[a.questionId,a])),p=[...y].map(([a,e])=>{const r=g.get(a);return{id:a,...e,due:r&&Date.parse(r.dueAt),step:Math.min(5,r?.streak??0)}});return{library:{...d?.value,questions:n,collections:u,assets:f.filter(a=>S.has(a.id))},images:w,marks:v.map(a=>a.questionId),solved:[...$],grades:p}}async function Se(n,u){const{library:f,images:d,marks:v,solved:C,grades:A}=await ke(),S=new Map(f.questions.map(e=>[j(e.id),e])),w="lastq.study."+o.name,$=w+".feed";let q=[];try{q=JSON.parse(localStorage.getItem($)||"[]")}catch{}let m;async function y(e,r){if(m??=await(await fetch("lastq.json",{cache:"no-store",signal:AbortSignal.timeout(8e3)})).json(),!m?.url||!m.publishableKey)throw Error("Not configured");const s=await fetch(new URL("/rest/v1/rpc/"+e,m.url),{method:"POST",headers:{apikey:m.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(r),signal:AbortSignal.timeout(1e4)});if(!s.ok)throw Error("Unavailable");return e==="lastq_feed"?s.json():void 0}let g=!1,p=!1;const x=async()=>{if(navigator.onLine){if(g){p=!0;return}g=!0;try{do{p=!1;for(const e of await o.meta.where("key").startsWith("usage:").toArray())await y("lastq_activity",{delivery:e.key.slice(6),payload:e.value}),await o.meta.delete(e.key)}while(p&&navigator.onLine)}catch{}finally{g=!1}}},a={owner:!1,key:w,marks:v,solved:C,grades:A,posts:q,tickets:[],display:u,watchReplies(e){return se(r=>{const s=r.filter(i=>i.response).map(i=>({id:i.id,question:j(i.questionId),message:i.message,response:i.response,at:Date.parse(i.createdAt),repliedAt:Date.parse(i.replyUpdatedAt||i.createdAt)}));JSON.stringify(s)!==JSON.stringify(a.tickets)&&(a.tickets=s,e())})},async getNote(e){return{text:(await o.notes.get(e))?.text??"",difficult:!!(await o.reviews.get(e))?.difficult}},async saveNote(e,r,s){const i=S.get(j(e));if(!i)throw Error("Unavailable");await ne(o,e,r),!!(await o.reviews.get(e))?.difficult!==s&&await ie(o,i,s)},async refresh(){x();try{if(navigator.onLine){const e=await y("lastq_feed",{});Array.isArray(e?.posts)&&(a.posts=e.posts,localStorage.setItem($,JSON.stringify(a.posts)),e.catalog&&localStorage.setItem(w+".catalog",JSON.stringify(e.catalog)))}}catch{}navigator.onLine&&(await ae()).some(e=>e.submitted)&&await re().catch(()=>{})},async track(e){try{if(await o.meta.where("key").startsWith("usage:").count()>=200)return;await o.meta.put({key:"usage:"+crypto.randomUUID(),value:e}),x()}catch{}},async report(e,r,s){const i=S.get(j(e));if(!i)throw Error("Question unavailable");await ee(i,f.version||"published",r,s),te().catch(()=>{})},async bookmark(e,r){try{r?await o.bookmarks.put({questionId:e,updatedAt:new Date().toISOString()}):await o.bookmarks.delete(e)}catch{n("تعذّر حفظ العلامة في المكتبة")}},async mergeBookmarks(e){const r=new Date().toISOString();await o.transaction("rw",o.bookmarks,async()=>{const s=await o.bookmarks.bulkGet(e);await o.bookmarks.bulkAdd(e.flatMap((i,b)=>s[b]?[]:[{questionId:i,updatedAt:r}]))})},async finish(e){const r=s=>new Date(s).toISOString();try{const s={id:X("study:"+e.startedAt),startedAt:r(e.startedAt),finishedAt:r(e.updatedAt),current:0,excluded:0,libraryVersion:f.version||"published",config:{mode:e.mode?"exam":"practice",count:e.ids.length,shuffleQuestions:!1,shuffleOptions:!1,minutes:e.mode?e.ids.length:0,scope:"published",excludeDuplicates:!0,matchChoices:!0},items:e.ids.map((i,b)=>{const t=S.get(i),c=t.options.map(l=>l.id),k=[e.a[b]].flat().flatMap(l=>l===null?[]:[c[l]]);return{question:t,optionOrder:c,selected:k,checked:!0,answeredAt:r(e.updatedAt),representedQuestionIds:[t.id,...(e.copies?.[i]||[]).map(l=>S.get(l).id)]}})};await _(o,s)}catch{n("النتيجة محفوظة في الجلسة. تعذّر إضافتها إلى محاولاتي.")}}};return{host:a,input:{library:f,images:d,index:I}}}async function qe(n,u,f){const{client:d,store:v}=n,[C,A,S,w,$]=await Promise.all([d.rpc("lastq_editor_state"),d.rpc("lastq_usage"),d.rpc("lastq_feed"),d.from("lastq_reports").select("id,question_id,message,response,created_at,updated_at").order("created_at",{ascending:!1}).limit(1e3),oe(v)]),q=C.data;let m=q?.revision??0,y=!q?.data||q.bank_revision===n.revision;y?C.error&&u("الاتصال بمسودة المالك غير متاح. تحقّق من تفعيل workspace.sql قبل الحفظ."):u("تغيّر بنك المالك في الإدارة الأساسية. احتفظ بنسخة المسودة السابقة قبل بدء مسودة جديدة.");const g=y?q?.data:null,p=g?.base??$;let x=!!g?.base;const a=p.questions.filter(t=>t.publication!=="archived"),e=Object.fromEntries(p.media.filter(t=>t.dataUrl).map(t=>[t.id,t.dataUrl])),r={questions:a,collections:p.collections,assets:p.media},s=new Map(a.map(t=>[t.id,j(t.id)])),i={};for(const t of $.questions){const c=Number(/^lastq-preview\/(\d+)$/.exec(t.source.identity)?.[1]);!s.has(t.id)&&g?.editor?.live?.added?.[c]&&t.publication!=="archived"&&(s.set(t.id,c),i[c]=t.id)}const b={key:"lastq.private."+crypto.randomUUID(),owner:!0,snapshot:g,added:i,baseKeys:new Set(Object.keys(e)),catalog:S.data?.catalog??g?.catalog,async saveCatalog(t){f("جارٍ حفظ الفهرس");try{return!(await d.rpc("lastq_set_catalog",{config:t})).error}finally{f("")}},async studentZip(){const{library:t,media:c}=await de(v),k=new ce;k.file("library.json",JSON.stringify(t));for(const[l,M]of Object.entries(c))k.file(l,M,{base64:!0});return k.generateAsync({type:"blob"})},posts:S.data?.posts??[],days:A.data??{},onlineStats:!A.error,tickets:(w.data??[]).filter(t=>s.has(t.question_id)).map(t=>({id:t.id,question:s.get(t.question_id),message:t.message,response:t.response,at:Date.parse(t.created_at),repliedAt:Date.parse(t.updated_at)})),async announce(t){return(await d.rpc("lastq_post",{notice:t})).error?!1:(b.posts.unshift(t),!0)},async withdraw(t){return(await d.rpc("lastq_withdraw",{post_id:t})).error?!1:(b.posts=b.posts.filter(k=>k.id!==t),!0)},async reply(t,c){return!(await d.rpc("lastq_report_reply",{report_id:t,next_status:"resolved",reply:c})).error},async commit(t,c){if(C.error)throw Error("تعذّر الاتصال بمسودة المالك. تأكد من تطبيق workspace.sql وأعد تسجيل الدخول.");if(!y){if(U("LastQ-private-previous-workspace.json",JSON.stringify(q.data)),!await K("استبدال مسودة المالك","تغيّر البنك من إدارة الأسئلة. بدأ تنزيل نسخة خاصة من مساحة العمل السابقة بما فيها المسودات والسجل. تأكد من حفظها. هل تريد استبدالها بعملك على البنك الأحدث؟","استبدال المسودة"))throw Error("لم يتم استبدال المسودة السابقة.");y=!0}f(c?"جارٍ التحقق من الأسئلة والصور":"جارٍ حفظ المسودة");try{const k={expected:m,bank_rev:n.revision};if(!c){let h=await d.rpc(x?"lastq_commit_editor":"lastq_start_editor",{...k,changes:t});if(!x&&h.error?.code==="PGRST202"&&(f("جارٍ رفع النسخة الأساسية لأول مرة"),h=await d.rpc("lastq_store_editor",{...k,snapshot:{...t,base:p}})),h.error||!Number.isInteger(h.data))throw Error("تعذّر حفظ المسودة. راجع الاتصال أو تعديلًا من جهاز آخر.");x=!0,m=h.data,u("تم حفظ المسودة في حسابك.");return}const l=p.questions.filter(h=>h.publication==="archived"),M={kind:"lastq-owner-bank",version:1,questions:[...c.questions,...l],collections:c.collections,media:[...new Map([...p.media,...c.media].map(h=>[h.id,h])).values()]},{StudyDB:L}=await N(async()=>{const{StudyDB:h}=await import("./index-BhhCT9co.js").then(Q=>Q.b3);return{StudyDB:h}},__vite__mapDeps([0,1]),import.meta.url),{IDBKeyRange:O}=await N(async()=>{const{IDBKeyRange:h}=await import("./esm-rzlwaY8B.js");return{IDBKeyRange:h}},__vite__mapDeps([2,3,0,1]),import.meta.url),E=new L("validator",{indexedDB:new z,IDBKeyRange:O});try{await B(E,M)}finally{E.close()}f("جارٍ اعتماد التغييرات في بنك المالك");const D=x?await d.rpc("lastq_commit_editor",{...k,changes:t,next_bank:M}):await d.rpc("lastq_apply_editor",{...k,snapshot:{...t,base:p},next_bank:M});if(D.error||!Number.isInteger(D.data))throw Error("تعذّر اعتماد المسودة. راجع اتصالك وإصدار البنك.");x=!0,n.revision=D.data,m++,await B(v,M),f("جارٍ إرسال التحديث إلى GitHub");const P=await d.functions.invoke("publish",{body:{revision:n.revision}});b.sent=!P.error&&P.data?.published===!0,u(b.sent?"تم إرسال البنك إلى GitHub. راقب اكتمال النشر.":"اتحفظ البنك، وتعذّر إرساله. أعد المحاولة من «نشر للطلبة».")}finally{f("")}},sent:!1};return{host:b,input:{library:r,images:e,index:I}}}function Oe({owner:n,onView:u}){const[f,d]=T.useState(""),[v,C]=T.useState(""),[A,S]=T.useState(!1),[w,$]=T.useState(!1),[q,m]=T.useState(!1),[y,g]=T.useState(!1),p=T.useRef(null),x=H(),a=T.useRef(x),e=T.useRef(null);return T.useEffect(()=>{w&&e.current?.appearance(x.preference)},[w,x.preference]),fe(v?"saving":y&&"dirty"),T.useEffect(()=>{if(!A)return;let r=!1,s;const i=le(),b=p.current?.contentDocument?.querySelector("dialog"),t=l=>{l.target.matches("textarea,input:not([type=checkbox]):not([type=radio])")&&g(!0)},c=new MutationObserver(l=>{m(!!b?.open),(!b?.open||l.some(M=>M.type==="childList"))&&g(!1)});return b&&(c.observe(b,{attributes:!0,attributeFilter:["open"],childList:!0}),b.addEventListener("input",t)),(async()=>{const{host:l,input:M}=n?await qe(n,d,C):await Se(d,u),L=p.current?.contentWindow;if(r||!L)return;Object.assign(l,{preference:a.current.preference,setPreference:a.current.setPreference});const O=L.openLastQ(M,l,n?F():localStorage,n?F():sessionStorage,n?new z:indexedDB,i,K);await O.started,!r&&(e.current=O,$(!0),"watchReplies"in l&&(s=l.watchReplies(O.refreshBell)))})().catch(l=>{r||(d(`تعذّر فتح المكتبة: ${l.message}`),$(!0))}),()=>{r=!0,e.current=null,s?.(),i.close(),c.disconnect(),b?.removeEventListener("input",t)}},[A,n,u]),R.jsxs("section",{className:n?"full-workspace":"student-workspace",dir:"rtl",children:[n&&R.jsx("nav",{"aria-label":"أدوات الموقع",children:R.jsx("button",{disabled:!!v||q,onClick:async()=>{await be()&&(location.hash="/admin")},children:"الرجوع لإدارة الأسئلة"})}),v?R.jsx(G,{label:v}):f&&R.jsx("div",{className:"workspace-notice",role:"status",children:f}),!w&&R.jsx(V,{}),R.jsx("iframe",{id:"lastq-workspace",inert:!!v,title:n?"لوحة المالك المتقدمة":"مساحة الطالب",ref:p,srcDoc:xe,onLoad:()=>S(!0),style:w?void 0:{visibility:"hidden",position:"absolute"}})]})}export{Oe as default};
