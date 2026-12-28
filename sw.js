@@ -1,5 +1,5 @@
 const appRoot = new URL('./', self.registration.scope);
-const VERSION = 'lastq-0bf85d49-5b6d-4a10-8796-8c2085657b22';
+const VERSION = 'd839f181a629f669fee4';
 const CACHE_PREFIX = `lastq-shell:${appRoot.pathname}:`;
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const legacyPrefix = 'cns-study-shell-';
@@ -30,14 +30,17 @@ self.addEventListener('install', event => {
     const manifest = await response.json();
     if (manifest.version !== VERSION) throw new Error('Offline manifest belongs to a different release.');
     const cache = await caches.open(CACHE_NAME);
-    await Promise.all(manifest.files.map(async path => {
+    const installFile = async path => {
       const target = new URL(path, appRoot);
       if (!target.href.startsWith(appRoot.href)) throw new Error('Invalid offline asset path.');
       const separator = target.search ? '&' : '?';
       const asset = await fetch(`${target.href}${separator}__cns_sw_install=${encodeURIComponent(CACHE_NAME)}`, { cache: 'no-store' });
       if (!asset.ok) throw new Error(`Offline asset could not be loaded: ${target.href}`);
       await cache.put(target.href, asset);
-    }));
+    };
+    const guide = 'LastQ-Student-Guide.html';
+    await Promise.all(manifest.files.filter(path => path !== guide).map(installFile));
+    if (manifest.files.includes(guide)) await installFile(guide);
     if (!self.registration.active) await self.skipWaiting();
   })());
 });
@@ -71,7 +74,8 @@ self.addEventListener('fetch', event => {
       if ((name.startsWith(CACHE_PREFIX) || name.startsWith(legacyPrefix)) && name !== CACHE_NAME) cached = await (await caches.open(name)).match(request, { ignoreVary: true });
       if (cached) break;
     }
-    const liveData = url.pathname.endsWith('/data/library.json') || url.pathname.endsWith('/lastq.json');
+    // Each publication installs its own bank with the matching app. Keep settings live.
+    const liveData = url.pathname.endsWith('/lastq.json') || (url.pathname.endsWith('/data/library.json') && request.cache === 'reload');
     if (cached && !liveData) return cached;
     try {
       const response = await fetch(request);
