@@ -25,16 +25,18 @@ if (typeof previous.version !== 'string' || !previous.version || !worker.include
 }
 
 const files = (await collect(root)).sort();
-const library = JSON.parse(await readFile(join(root, 'data/library.json'), 'utf8'));
+const bank = await readFile(join(root, 'data/library.json'));
+const bankSha256 = createHash('sha256').update(bank).digest('hex');
+const library = JSON.parse(bank);
 for (const asset of library.assets) {
   if (!files.includes(`data/${asset.path}`)) throw new Error(`Missing published image: ${asset.path}`);
 }
 const hash = createHash('sha256');
 for (const file of files) {
   hash.update(file);
-  hash.update(await readFile(join(root, file)));
+  hash.update(file === 'data/library.json' ? bank : await readFile(join(root, file)));
 }
 const version = hash.digest('hex').slice(0, 20);
 await writeFile(join(root, 'sw.js'), worker.replaceAll(previous.version, version));
-await writeFile(join(root, 'offline-manifest.json'), JSON.stringify({ version, files: ['./', ...files] }));
+await writeFile(join(root, 'offline-manifest.json'), JSON.stringify({ version, bankSha256, files: ['./', ...files] }));
 console.log(`last Q: prepared ${files.length} files for offline use (${version}).`);

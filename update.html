@@ -23,7 +23,7 @@ async function update(signal){
   if(!navigator.serviceWorker) return;
   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
   if(signal.aborted) return;
-  if(!reg.installing && !reg.waiting) await reg.update();
+  if(navigator.onLine && !reg.installing && reg.active) await reg.update();
   if(signal.aborted) return;
   const worker=reg.installing||reg.waiting||reg.active;
   if(!worker) throw Error();

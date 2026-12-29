@@ -1,5 +1,5 @@
 const appRoot = new URL('./', self.registration.scope);
-const VERSION = 'c97b856a5d49d9c41aeb';
+const VERSION = '02db1862db4abc2b6dea';
 const CACHE_PREFIX = `lastq-shell:${appRoot.pathname}:`;
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const legacyPrefix = 'cns-study-shell-';
@@ -58,10 +58,12 @@ self.addEventListener('install', event => {
         // Compute once for these exact offline bytes, including bank-only releases.
         const bytes = await asset.arrayBuffer();
         const digest = await self.crypto.subtle.digest('SHA-256', bytes);
+        const hash = Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
+        if (manifest.bankSha256 && hash !== manifest.bankSha256) throw new Error('Question bank belongs to a different release.');
         const headers = new Headers(asset.headers);
         headers.delete('Content-Encoding');
         headers.delete('Content-Length');
-        headers.set('X-LastQ-Bank-SHA256', Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join(''));
+        headers.set('X-LastQ-Bank-SHA256', hash);
         await cache.put(target.href, new Response(bytes, {headers}));
       } else await cache.put(target.href, asset);
     };
@@ -73,6 +75,7 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data?.type === 'BANK_CACHE') event.ports[0]?.postMessage(CACHE_NAME);
   if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
   if (event.data?.type === 'SHELL_READY' && event.source?.url?.startsWith(appRoot.href)) {
     readyClients.add(event.source.id);
