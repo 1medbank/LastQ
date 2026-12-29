@@ -1,5 +1,5 @@
 const appRoot = new URL('./', self.registration.scope);
-const VERSION = '78c6cd8d8fd32b4b3bce';
+const VERSION = '2ae337404a685f0b6792';
 const CACHE_PREFIX = `lastq-shell:${appRoot.pathname}:`;
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const legacyPrefix = 'cns-study-shell-';
@@ -54,7 +54,16 @@ self.addEventListener('install', event => {
       const separator = target.search ? '&' : '?';
       const asset = await fetch(`${target.href}${separator}__cns_sw_install=${encodeURIComponent(CACHE_NAME)}`, { cache: 'no-store' });
       if (!asset.ok) throw new Error(`Offline asset could not be loaded: ${target.href}`);
-      await cache.put(target.href, asset);
+      if (path === 'data/library.json' && self.crypto?.subtle) {
+        // Compute once for these exact offline bytes, including bank-only releases.
+        const bytes = await asset.arrayBuffer();
+        const digest = await self.crypto.subtle.digest('SHA-256', bytes);
+        const headers = new Headers(asset.headers);
+        headers.delete('Content-Encoding');
+        headers.delete('Content-Length');
+        headers.set('X-LastQ-Bank-SHA256', Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join(''));
+        await cache.put(target.href, new Response(bytes, {headers}));
+      } else await cache.put(target.href, asset);
     };
     const guide = 'LastQ-Student-Guide.html';
     await Promise.all(manifest.files.filter(path => path !== guide).map(installFile));
