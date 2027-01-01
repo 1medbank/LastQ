@@ -1,5 +1,5 @@
 const appRoot = new URL('./', self.registration.scope);
-const VERSION = 'lastq-89f6a3b7-9955-4999-898c-a52221b569ca';
+const VERSION = 'lastq-c8a859c7-af17-4e97-a962-c86a2c51c492';
 const CACHE_PREFIX = `lastq-shell:${appRoot.pathname}:`;
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 const legacyPrefix = 'cns-study-shell-';
